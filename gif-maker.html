@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIF Maker - Animasyonlu GIF Oluşturucu</title>
+    <link rel="stylesheet" href="gif-maker.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>GIF Maker</h1>
+            <p class="subtitle">Resimlerinizden profesyonel animasyonlu GIF'ler oluşturun</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <button class="upload-btn" id="uploadBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Upload frames!
+                </button>
+                <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+                <div class="status-message" id="statusMessage"></div>
+            </section>
+
+            <!-- Frames Section -->
+            <section class="frames-section" id="framesSection">
+                <div class="frames-container" id="framesContainer">
+                    <!-- Frames will be added here dynamically -->
+                </div>
+            </section>
+
+            <!-- GIF Options Section -->
+            <section class="options-section">
+                <h2>GIF options:</h2>
+                <div class="option-group">
+                    <label for="globalDelay">Delay time:</label>
+                    <input type="number" id="globalDelay" value="20" min="1" max="1000">
+                    <span class="fps-display" id="fpsDisplay">(5.00 FPS)</span>
+                </div>
+                <div class="option-group">
+                    <label for="loopCount">Loop count:</label>
+                    <input type="number" id="loopCount" value="0" min="0" max="100">
+                    <span class="info-text">(0 = infinite)</span>
+                </div>
+            </section>
+
+            <!-- Effects Section -->
+            <section class="effects-section">
+                <h2>Effects:</h2>
+                <div class="effect-option">
+                    <input type="checkbox" id="crossfade" checked>
+                    <label for="crossfade">crossfade frames</label>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <section class="actions-section">
+                <button class="action-btn generate-btn" id="generateBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Generate GIF
+                </button>
+                <button class="action-btn download-btn" id="downloadBtn" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download GIF
+                </button>
+            </section>
+
+            <!-- Preview Section -->
+            <section class="preview-section" id="previewSection">
+                <h2>Preview:</h2>
+                <div class="preview-container" id="previewContainer">
+                    <div class="preview-placeholder">Your GIF will appear here</div>
+                </div>
+                <div class="progress-bar" id="progressBar" style="display: none;">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- GIF.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
+    <script src="gif-maker.js"></script>
+</body>
+
+</html>
