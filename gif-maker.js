@@ -74,16 +74,26 @@ function renderFrames() {
             </div>
         `;
 
-        // Drag events
+        // Kart içindeki resim ve inputların sürüklemeyi bozmasını engelle
+        frameCard.querySelectorAll('*').forEach(child => {
+            child.style.pointerEvents = 'none';
+        });
+        // Input ve butonu tekrar aktif et (sadece sürükleme başladığında kapanacaklar)
+        frameCard.querySelector('.frame-controls').style.pointerEvents = 'auto';
+        frameCard.querySelectorAll('input, button').forEach(el => el.style.pointerEvents = 'auto');
+
+        // Drag events (Sadece başlangıç ve bitiş kartta)
         frameCard.addEventListener('dragstart', handleDragStart);
         frameCard.addEventListener('dragend', handleDragEnd);
-        frameCard.addEventListener('dragover', handleDragOver);
-        frameCard.addEventListener('drop', handleDrop);
-        frameCard.addEventListener('dragenter', handleDragEnter);
-        frameCard.addEventListener('dragleave', handleDragLeave);
 
         framesContainer.appendChild(frameCard);
     });
+}
+
+// Container events (Sadece bir kez ekle)
+if (framesContainer) {
+    framesContainer.addEventListener('dragover', handleDragOver);
+    framesContainer.addEventListener('drop', handleDrop);
 }
 
 // Drag and drop handlers
@@ -92,6 +102,9 @@ let draggedIndex = null;
 function handleDragStart(e) {
     draggedIndex = parseInt(e.target.dataset.index);
     e.target.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    // Sürüklenen veriyi set et (opsiyonel ama iyi pratiktir)
+    e.dataTransfer.setData('text/plain', draggedIndex);
 }
 
 function handleDragEnd(e) {
@@ -103,30 +116,56 @@ function handleDragEnd(e) {
 
 function handleDragOver(e) {
     e.preventDefault();
-}
+    e.dataTransfer.dropEffect = 'move';
 
-function handleDragEnter(e) {
-    if (e.target.classList.contains('frame-card')) {
-        e.target.classList.add('drag-over');
+    const container = e.currentTarget;
+    const draggingCard = document.querySelector('.dragging');
+    if (!draggingCard) return;
+
+    // Mouse pozisyonuna göre en yakın kartı bul
+    const afterElement = getDragAfterElement(container, e.clientX, e.clientY);
+
+    if (afterElement == null) {
+        container.appendChild(draggingCard);
+    } else {
+        container.insertBefore(draggingCard, afterElement);
     }
 }
 
-function handleDragLeave(e) {
-    if (e.target.classList.contains('frame-card')) {
-        e.target.classList.remove('drag-over');
-    }
+// Mouse pozisyonuna göre hangi elemanın önüne geleceğini hesapla
+function getDragAfterElement(container, x, y) {
+    const draggableElements = [...container.querySelectorAll('.frame-card:not(.dragging)')];
+
+    return draggableElements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const centerX = box.left + box.width / 2;
+        const centerY = box.top + box.height / 2;
+
+        // Hem X hem Y ekseninde mesafe hesapla (Grid yapısı için)
+        const distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
+
+        if (distance < closest.offset) {
+            return { offset: distance, element: child };
+        } else {
+            return closest;
+        }
+    }, { offset: Number.POSITIVE_INFINITY }).element;
 }
 
 function handleDrop(e) {
     e.preventDefault();
-    const dropIndex = parseInt(e.currentTarget.dataset.index);
 
-    if (draggedIndex !== null && draggedIndex !== dropIndex) {
-        const draggedFrame = frames[draggedIndex];
-        frames.splice(draggedIndex, 1);
-        frames.splice(dropIndex, 0, draggedFrame);
-        renderFrames();
-    }
+    // DOM'daki yeni sıralamayı oku ve 'frames' dizisini güncelle
+    const newFrames = [];
+    const frameCards = [...framesContainer.querySelectorAll('.frame-card')];
+
+    frameCards.forEach(card => {
+        const oldIndex = parseInt(card.dataset.index);
+        newFrames.push(frames[oldIndex]);
+    });
+
+    frames = newFrames;
+    renderFrames(); // Sıralama ve numaraları güncelle
 }
 
 // Frame management functions
