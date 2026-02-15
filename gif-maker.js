@@ -236,6 +236,19 @@ async function createCrossfadeFrames(width, height) {
     return crossfadeFrames;
 }
 
+// Helper to get local worker URL to bypass CORS
+async function getLocalWorkerUrl(url) {
+    try {
+        const response = await fetch(url);
+        const code = await response.text();
+        const blob = new Blob([code], { type: 'application/javascript' });
+        return URL.createObjectURL(blob);
+    } catch (e) {
+        console.error('Worker Script yüklenemedi, yerel dosya aranıyor...', e);
+        return 'gif.worker.js'; // Fallback
+    }
+}
+
 // Generate GIF
 async function generateGIF() {
     if (frames.length === 0) {
@@ -262,10 +275,13 @@ async function generateGIF() {
 
         console.log(`GIF boyutu: ${targetWidth}x${targetHeight}`);
 
+        // CORS Bypass: Fetch worker and create Blob URL
+        const workerUrl = await getLocalWorkerUrl('https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js');
+
         const gif = new GIF({
-            workers: 2,
+            workers: 4,
             quality: 10,
-            workerScript: 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js',
+            workerScript: workerUrl,
             width: targetWidth,
             height: targetHeight,
             repeat: parseInt(loopCountInput.value)
